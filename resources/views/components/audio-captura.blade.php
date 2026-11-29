@@ -260,6 +260,7 @@
         <div class="audio-recognition-result" id="audio-recognition-result" aria-live="polite">
             Activa el micrófono y toca una sola nota.
         </div>
+        <p style="margin:.6rem 0 0;color:#6b7280;font-size:.8rem;">Una desviación positiva indica que la nota está aguda; una negativa, grave.</p>
         <p style="margin:.6rem 0 0;color:#6b7280;font-size:.8rem;">
             El análisis se realiza en este navegador. ArmoníaLab no graba ni envía tu audio al servidor.
         </p>
@@ -472,7 +473,9 @@
 
         detectedBox.textContent = notaDetectada;
         frequencyBox.textContent = frecuencia.toFixed(1) + ' Hz';
-        deviationBox.textContent = desviacion === null ? '— cents' : `${desviacion > 0 ? '+' : ''}${Math.round(desviacion)} cents`;
+        deviationBox.textContent = desviacion === null
+            ? '— cents'
+            : `${desviacion > 0 ? '+' : ''}${Math.round(desviacion)} cents${Math.abs(desviacion) <= 25 ? ' · afinada' : desviacion > 0 ? ' · aguda' : ' · grave'}`;
 
         if (midiObjetivo !== null && midi === midiObjetivo && Math.abs(desviacion) <= 25) {
             lecturasEstables = ultimoMIDI === midi ? lecturasEstables + 1 : 1;
