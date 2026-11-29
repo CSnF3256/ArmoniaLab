@@ -121,14 +121,20 @@ class AudioCapturaTest extends TestCase
         $response->assertSee('audio-visualizer', false);
         $response->assertSee('getUserMedia', false);
         $response->assertSee('audio-recognition-panel', false);
-        $response->assertSee('Do4 · Mi4 · Sol4', false);
+        $response->assertSee('Nota esperada', false);
+        $response->assertSee('Do4', false);
+        $response->assertSee('audio-detected-note', false);
+        $response->assertSee('audio-frequency', false);
+        $response->assertSee('audio-deviation', false);
         $response->assertSee('analyser.fftSize = 32768', false);
         $response->assertSee('audio-calibrate-btn', false);
-        $response->assertSee('audio-confidence', false);
-        $response->assertSee('audio-sensitivity', false);
-        $response->assertSee('Alta (teléfono o parlante cercano)', false);
-        $response->assertSee('Muy alta (teléfono o parlante lejano)', false);
-        $response->assertSee('detectarNotaAjena', false);
+        $response->assertSee('muestrasEstablesRequeridas = 8', false);
+        $response->assertSee('detectarFrecuenciaFundamental', false);
+        $response->assertSee('Señal débil o inestable', false);
+        $response->assertSee('PermissionDeniedError', false);
+        $response->assertSee('NotFoundError', false);
+        $response->assertDontSee('Acorde objetivo', false);
+        $response->assertDontSee('detectarNotaAjena', false);
         $response->assertSee('getFloatTimeDomainData', false);
     }
 
