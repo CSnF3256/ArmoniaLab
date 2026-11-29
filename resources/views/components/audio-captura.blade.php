@@ -181,7 +181,9 @@
     background: #fff7ed;
     color: #9a3412;
 }
-.audio-confidence {
+.audio-tuner-note {
+    font-size: 1.75rem;
+    color: #3730a3;
     font-variant-numeric: tabular-nums;
 }
 .btn-audio-calibrate {
@@ -235,33 +237,28 @@
         <canvas id="audio-visualizer" class="audio-canvas-box" width="600" height="70"></canvas>
     </div>
 
-    @if(!empty($ejercicio->metadata['audio_notas_objetivo']))
+    @if($ejercicio->audioTargetNote())
     <div class="audio-recognition" id="audio-recognition-panel">
         <div class="audio-recognition-grid">
             <div class="audio-recognition-item">
-                <span class="audio-recognition-label">Acorde objetivo</span>
-                <strong id="audio-target-notes">{{ implode(' · ', $ejercicio->metadata['audio_notas_objetivo'] ?? []) }}</strong>
+                <span class="audio-recognition-label">Nota esperada</span>
+                <strong id="audio-target-note">{{ $ejercicio->audioTargetNote() }}</strong>
             </div>
             <div class="audio-recognition-item">
-                <span class="audio-recognition-label">Notas detectadas</span>
-                <strong id="audio-detected-notes">—</strong>
+                <span class="audio-recognition-label">Nota detectada</span>
+                <strong class="audio-tuner-note" id="audio-detected-note" aria-live="polite">—</strong>
             </div>
             <div class="audio-recognition-item">
-                <span class="audio-recognition-label">Confianza</span>
-                <strong class="audio-confidence" id="audio-confidence">0%</strong>
+                <span class="audio-recognition-label">Frecuencia detectada</span>
+                <strong id="audio-frequency">— Hz</strong>
             </div>
             <div class="audio-recognition-item">
-                <label class="audio-recognition-label" for="audio-sensitivity">Sensibilidad</label>
-                <select id="audio-sensitivity" style="width:100%;padding:.4rem;border:1px solid #ddd6fe;border-radius:7px;">
-                    <option value="0.85">Baja (ambiente ruidoso)</option>
-                    <option value="1">Normal</option>
-                    <option value="1.4">Alta (teléfono o parlante cercano)</option>
-                    <option value="2.4" selected>Muy alta (teléfono o parlante lejano)</option>
-                </select>
+                <span class="audio-recognition-label">Desviación</span>
+                <strong id="audio-deviation">— cents</strong>
             </div>
         </div>
         <div class="audio-recognition-result" id="audio-recognition-result" aria-live="polite">
-            Activa el micrófono y toca el acorde de forma sostenida.
+            Activa el micrófono y toca una sola nota.
         </div>
         <p style="margin:.6rem 0 0;color:#6b7280;font-size:.8rem;">
             El análisis se realiza en este navegador. ArmoníaLab no graba ni envía tu audio al servidor.
@@ -281,11 +278,11 @@
     const levelBar    = document.getElementById('audio-level-bar');
     const dbLabel     = document.getElementById('audio-db-label');
     const canvas      = document.getElementById('audio-visualizer');
-    const detectedBox = document.getElementById('audio-detected-notes');
+    const detectedBox = document.getElementById('audio-detected-note');
     const resultBox   = document.getElementById('audio-recognition-result');
-    const confidenceBox = document.getElementById('audio-confidence');
-    const sensitivitySelect = document.getElementById('audio-sensitivity');
-    const targetNotes = @json(array_values($ejercicio->metadata['audio_notas_objetivo'] ?? []));
+    const frequencyBox = document.getElementById('audio-frequency');
+    const deviationBox = document.getElementById('audio-deviation');
+    const targetNote = @json($ejercicio->audioTargetNote());
 
     if (!startBtn || !canvas) return;
 
@@ -293,12 +290,13 @@
     let audioContext = null;
     let analyser = null;
     let animationId = null;
-    let framesCorrectos = 0;
     let calibrando = false;
     let muestrasCalibracion = 0;
     let ruidoRms = 0;
-    let ruidoPorNota = {};
+    let lecturasEstables = 0;
+    let ultimoMIDI = null;
     const totalMuestrasCalibracion = 15;
+    const muestrasEstablesRequeridas = 6;
 
     const pitchClasses = {
         'Do': 0, 'Do#': 1, 'Reb': 1, 'Re': 2, 'Re#': 3, 'Mib': 3,
@@ -335,7 +333,24 @@
 
             iniciarVisualizador(mediaStream);
         } catch (err) {
-            mostrarError('No se pudo acceder al micrófono: ' + (err.message || 'Permiso denegado.'));
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            if (audioContext && audioContext.state !== 'closed') {
+                audioContext.close().catch(() => {});
+                audioContext = null;
+            }
+            const mensajes = {
+                NotAllowedError: 'Permiso del micrófono denegado. Autoriza el acceso desde el navegador y vuelve a intentarlo.',
+                PermissionDeniedError: 'Permiso del micrófono denegado. Autoriza el acceso desde el navegador y vuelve a intentarlo.',
+                NotFoundError: 'No se encontró un micrófono disponible en este dispositivo.',
+                DevicesNotFoundError: 'No se encontró un micrófono disponible en este dispositivo.',
+                NotReadableError: 'El micrófono está ocupado o no se puede leer. Cierra otras aplicaciones que lo estén usando.',
+                SecurityError: 'El navegador bloqueó el micrófono. Abre la página en una conexión segura y revisa sus permisos.',
+                OverconstrainedError: 'El micrófono no admite la configuración de audio solicitada.'
+            };
+            mostrarError(mensajes[err.name] || 'No se pudo acceder al micrófono. Revisa los permisos y vuelve a intentarlo.');
         }
     }
 
@@ -344,7 +359,7 @@
         const source = audioContext.createMediaStreamSource(stream);
         analyser = audioContext.createAnalyser();
         analyser.fftSize = 32768;
-        analyser.smoothingTimeConstant = 0.72;
+        analyser.smoothingTimeConstant = 0.25;
         source.connect(analyser);
 
         const bufferLength = analyser.frequencyBinCount;
@@ -370,7 +385,7 @@
                 if (levelBar) levelBar.style.width = pct + '%';
                 if (dbLabel) dbLabel.textContent = pct + '%';
             }
-            if (frame % 6 === 0) analizarAcorde(dataArray, rmsActual);
+            if (frame % 6 === 0) analizarNota(timeData, rmsActual);
 
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -392,10 +407,11 @@
         calibrando = true;
         muestrasCalibracion = 0;
         ruidoRms = 0;
-        ruidoPorNota = Object.fromEntries(targetNotes.map(nota => [nota, 0]));
-        framesCorrectos = 0;
-        if (confidenceBox) confidenceBox.textContent = '0%';
+        lecturasEstables = 0;
+        ultimoMIDI = null;
         if (detectedBox) detectedBox.textContent = 'Calibrando…';
+        if (frequencyBox) frequencyBox.textContent = '— Hz';
+        if (deviationBox) deviationBox.textContent = '— cents';
         if (resultBox) {
             resultBox.textContent = 'Mantén silencio durante la calibración del ruido ambiental…';
             resultBox.classList.remove('is-correct');
@@ -403,153 +419,120 @@
         }
     }
 
-    function analizarAcorde(dataArray, rms) {
-        if (!targetNotes.length || !analyser || !audioContext) return;
+    function analizarNota(timeData, rms) {
+        if (!targetNote || !audioContext) return;
 
         if (calibrando) {
-            muestrasCalibracion++;
             ruidoRms += rms;
-            targetNotes.forEach(nota => {
-                ruidoPorNota[nota] += medirNota(nota, dataArray).energia;
-            });
-
-            const progreso = Math.round((muestrasCalibracion / totalMuestrasCalibracion) * 100);
-            if (confidenceBox) confidenceBox.textContent = progreso + '% calibrado';
-
+            muestrasCalibracion++;
             if (muestrasCalibracion >= totalMuestrasCalibracion) {
                 ruidoRms /= totalMuestrasCalibracion;
-                targetNotes.forEach(nota => {
-                    ruidoPorNota[nota] /= totalMuestrasCalibracion;
-                });
                 calibrando = false;
                 detectedBox.textContent = '—';
-                confidenceBox.textContent = '0%';
-                resultBox.textContent = 'Calibración lista. Ahora toca el acorde de forma sostenida.';
+                resultBox.textContent = 'Listo. Toca una sola nota y mantenla estable.';
                 resultBox.classList.remove('is-calibrating');
             }
             return;
         }
 
-        const sensibilidad = Number(sensitivitySelect?.value || 1);
-        // El piso absoluto baja con la sensibilidad, pero el margen sobre el
-        // ruido ambiental se conserva para no aceptar silencio como señal.
-        const umbralRms = Math.max(
-            0.0012 / sensibilidad,
-            ruidoRms * (1 + (0.45 / sensibilidad))
-        );
+        const umbralRms = Math.max(0.002, ruidoRms * 1.7);
         if (rms < umbralRms) {
-            framesCorrectos = 0;
-            detectedBox.textContent = 'Esperando sonido…';
-            confidenceBox.textContent = '0%';
-            const nivelActual = Math.round(rms * 500);
-            const nivelMinimo = Math.max(1, Math.round(umbralRms * 500));
-            resultBox.textContent = `Señal insuficiente: ${nivelActual}%. Acerca el sonido o usa sensibilidad alta (mínimo aproximado: ${nivelMinimo}%).`;
+            lecturasEstables = 0;
+            ultimoMIDI = null;
+            detectedBox.textContent = '—';
+            frequencyBox.textContent = '— Hz';
+            deviationBox.textContent = '— cents';
+            resultBox.textContent = 'Señal débil o inestable. Acerca el instrumento al micrófono y toca una nota sostenida.';
             resultBox.classList.remove('is-correct');
             return;
         }
 
-        let maximo = 0;
-        for (let i = 0; i < dataArray.length; i++) maximo = Math.max(maximo, dataArray[i]);
-
-        const lecturas = targetNotes.map(nota => {
-            const lectura = medirNota(nota, dataArray);
-            const ruidoNota = ruidoPorNota[nota] || 0;
-            const umbral = Math.max(
-                18 / sensibilidad,
-                ruidoNota * (1 + (0.5 / sensibilidad)) + 3,
-                maximo * 0.07
-            );
-            const presente = lectura.energia >= umbral && lectura.prominencia >= 1.03;
-            const confianza = presente
-                ? Math.min(100, Math.round((lectura.energia / Math.max(umbral, 1)) * 60))
-                : Math.min(59, Math.round((lectura.energia / Math.max(umbral, 1)) * 60));
-            return { nota, ...lectura, presente, confianza };
-        });
-
-        const detectadas = lecturas.filter(lectura => lectura.presente).map(lectura => lectura.nota);
-        const confianza = lecturas.length ? Math.min(...lecturas.map(lectura => lectura.confianza)) : 0;
-        const notaAjena = detectarNotaAjena(dataArray, lecturas);
-        detectedBox.textContent = detectadas.length ? detectadas.join(' · ') : 'Ninguna nota objetivo';
-        confidenceBox.textContent = confianza + '%';
-
-        if (detectadas.length === targetNotes.length && !notaAjena) {
-            framesCorrectos++;
-        } else {
-            framesCorrectos = Math.max(0, framesCorrectos - 1);
+        const frecuencia = detectarFrecuenciaFundamental(timeData, audioContext.sampleRate);
+        if (!frecuencia) {
+            lecturasEstables = 0;
+            ultimoMIDI = null;
+            detectedBox.textContent = '—';
+            frequencyBox.textContent = '— Hz';
+            deviationBox.textContent = '— cents';
+            resultBox.textContent = 'No se distingue una nota estable. Toca una sola nota, clara y sostenida.';
+            resultBox.classList.remove('is-correct');
+            return;
         }
 
-        if (framesCorrectos >= 8) {
-            resultBox.textContent = '✅ ¡Acorde correcto! Se detectaron todas las notas objetivo.';
-            resultBox.classList.add('is-correct');
+        const midi = Math.round(69 + 12 * Math.log2(frecuencia / 440));
+        const nombres = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+        const notaDetectada = nombres[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+        const coincidencia = /^(.+)([0-9]+)$/.exec(targetNote);
+        const pitchClassObjetivo = coincidencia ? pitchClasses[coincidencia[1]] : undefined;
+        const midiObjetivo = coincidencia && pitchClassObjetivo !== undefined
+            ? (Number(coincidencia[2]) + 1) * 12 + pitchClassObjetivo
+            : null;
+        const frecuenciaObjetivo = midiObjetivo === null ? null : 440 * Math.pow(2, (midiObjetivo - 69) / 12);
+        const desviacion = frecuenciaObjetivo ? 1200 * Math.log2(frecuencia / frecuenciaObjetivo) : null;
+
+        detectedBox.textContent = notaDetectada;
+        frequencyBox.textContent = frecuencia.toFixed(1) + ' Hz';
+        deviationBox.textContent = desviacion === null ? '— cents' : `${desviacion > 0 ? '+' : ''}${Math.round(desviacion)} cents`;
+
+        if (midiObjetivo !== null && midi === midiObjetivo && Math.abs(desviacion) <= 25) {
+            lecturasEstables = ultimoMIDI === midi ? lecturasEstables + 1 : 1;
+            ultimoMIDI = midi;
+            if (lecturasEstables >= muestrasEstablesRequeridas) {
+                resultBox.textContent = `✅ Nota correcta: ${targetNote}. Afinación estable confirmada.`;
+                resultBox.classList.add('is-correct');
+            } else {
+                resultBox.textContent = `Nota correcta; mantén la afinación estable (${lecturasEstables}/${muestrasEstablesRequeridas}).`;
+                resultBox.classList.remove('is-correct');
+            }
         } else {
-            const faltantes = targetNotes.filter(nota => !detectadas.includes(nota));
-            resultBox.textContent = notaAjena
-                ? 'Se detectó una nota adicional (' + notaAjena + '). Toca únicamente la disposición objetivo.'
-                : faltantes.length
-                    ? 'Sigue intentando. Faltan por detectar: ' + faltantes.join(', ') + '.'
-                    : 'Mantén el acorde un momento para confirmar la lectura.';
+            lecturasEstables = 0;
+            ultimoMIDI = null;
+            resultBox.textContent = `Esperada: ${targetNote}. Toca esa nota y ajusta la afinación.`;
             resultBox.classList.remove('is-correct');
         }
     }
 
-    function especificacionDeNota(nota) {
-        const coincidencia = /^(.+)([2-6])$/.exec(nota);
-        if (!coincidencia) return null;
+    function detectarFrecuenciaFundamental(buffer, sampleRate) {
+        let sumaCuadrados = 0;
+        for (let i = 0; i < buffer.length; i++) sumaCuadrados += buffer[i] * buffer[i];
+        if (Math.sqrt(sumaCuadrados / buffer.length) < 0.003) return null;
 
-        const pitchClass = pitchClasses[coincidencia[1]];
-        const octava = Number(coincidencia[2]);
-        if (pitchClass === undefined) return null;
-
-        return { nota, midi: (octava + 1) * 12 + pitchClass };
-    }
-
-    function medirNota(nota, dataArray) {
-        const especificacion = especificacionDeNota(nota);
-        return especificacion ? medirMidi(especificacion.midi, dataArray) : { energia: 0, prominencia: 0 };
-    }
-
-    function medirMidi(midi, dataArray) {
-        const frecuencia = 440 * Math.pow(2, (midi - 69) / 12);
-        const tolerancia = Math.pow(2, 35 / 1200);
-        const binMin = Math.max(1, Math.floor((frecuencia / tolerancia) * analyser.fftSize / audioContext.sampleRate));
-        const binMax = Math.min(dataArray.length - 2, Math.ceil((frecuencia * tolerancia) * analyser.fftSize / audioContext.sampleRate));
-        let energia = 0;
-
-        for (let bin = binMin; bin <= binMax; bin++) {
-            energia = Math.max(energia, dataArray[bin] || 0);
-        }
-
-        let vecindad = 0;
-        let muestras = 0;
-        for (let bin = Math.max(1, binMin - 8); bin <= Math.min(dataArray.length - 1, binMax + 8); bin++) {
-            if (bin >= binMin && bin <= binMax) continue;
-            vecindad += dataArray[bin] || 0;
-            muestras++;
-        }
-
-        const promedioVecindad = muestras ? vecindad / muestras : 0;
-        return { energia, prominencia: energia / Math.max(1, promedioVecindad) };
-    }
-
-    function detectarNotaAjena(dataArray, lecturasObjetivo) {
-        const especificaciones = targetNotes.map(especificacionDeNota).filter(Boolean);
-        if (!especificaciones.length) return null;
-
-        const midiObjetivo = new Set(especificaciones.map(item => item.midi));
-        const energiaObjetivo = Math.max(...lecturasObjetivo.map(item => item.energia), 0);
-        const midiMin = Math.min(...especificaciones.map(item => item.midi));
-        const midiMax = Math.max(...especificaciones.map(item => item.midi));
-        const nombres = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
-
-        for (let midi = midiMin; midi <= midiMax; midi++) {
-            if (midiObjetivo.has(midi)) continue;
-            const lectura = medirMidi(midi, dataArray);
-            if (lectura.energia >= Math.max(55, energiaObjetivo * 0.78) && lectura.prominencia >= 1.25) {
-                return nombres[midi % 12] + (Math.floor(midi / 12) - 1);
+        const stride = 4;
+        const frecuenciaMuestreoReducida = sampleRate / stride;
+        let energiaMuestreada = 0;
+        for (let i = 0; i < buffer.length; i += stride) energiaMuestreada += buffer[i] * buffer[i];
+        const minLag = Math.floor(frecuenciaMuestreoReducida / 1000);
+        const maxLag = Math.min(Math.floor(frecuenciaMuestreoReducida / 50), Math.floor(buffer.length / stride) - 1);
+        let mejorLag = -1;
+        let mejorCorrelacion = 0;
+        for (let lag = minLag; lag <= maxLag; lag++) {
+            let correlacion = 0;
+            for (let i = 0; i < buffer.length - lag * stride; i += stride) correlacion += buffer[i] * buffer[i + lag * stride];
+            if (correlacion > mejorCorrelacion) {
+                mejorCorrelacion = correlacion;
+                mejorLag = lag;
             }
         }
 
-        return null;
+        if (mejorLag < 0) return null;
+        const correlacionNormalizada = mejorCorrelacion / Math.max(0.000001, energiaMuestreada);
+        if (correlacionNormalizada < 0.65) return null;
+
+        let desplazamiento = 0;
+        if (mejorLag > minLag && mejorLag < maxLag) {
+            const anterior = correlacionEnRetardo(buffer, mejorLag - 1, stride);
+            const central = correlacionEnRetardo(buffer, mejorLag, stride);
+            const siguiente = correlacionEnRetardo(buffer, mejorLag + 1, stride);
+            const divisor = anterior - 2 * central + siguiente;
+            if (Math.abs(divisor) > 0.000001) desplazamiento = 0.5 * (anterior - siguiente) / divisor;
+        }
+        return frecuenciaMuestreoReducida / (mejorLag + desplazamiento);
+    }
+
+    function correlacionEnRetardo(buffer, lag, stride) {
+        let correlacion = 0;
+        for (let i = 0; i < buffer.length - lag * stride; i += stride) correlacion += buffer[i] * buffer[i + lag * stride];
+        return correlacion;
     }
 
     function liberarMicrofono() {
@@ -568,12 +551,14 @@
         if (levelBar) levelBar.style.width = '0%';
         if (dbLabel) dbLabel.textContent = '0%';
         if (detectedBox) detectedBox.textContent = '—';
-        if (confidenceBox) confidenceBox.textContent = '0%';
+        if (frequencyBox) frequencyBox.textContent = '— Hz';
+        if (deviationBox) deviationBox.textContent = '— cents';
         if (resultBox) {
-            resultBox.textContent = 'Activa el micrófono y toca el acorde de forma sostenida.';
+            resultBox.textContent = 'Activa el micrófono y toca una sola nota.';
             resultBox.classList.remove('is-correct', 'is-calibrating');
         }
-        framesCorrectos = 0;
+        lecturasEstables = 0;
+        ultimoMIDI = null;
         calibrando = false;
         statusBadge.textContent = '⚪ Micrófono liberado';
         statusBadge.className = 'audio-device-badge';
