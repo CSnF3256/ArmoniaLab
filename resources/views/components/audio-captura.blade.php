@@ -296,8 +296,9 @@
     let ruidoRms = 0;
     let lecturasEstables = 0;
     let ultimoMIDI = null;
+    let ultimaDesviacion = null;
     const totalMuestrasCalibracion = 15;
-    const muestrasEstablesRequeridas = 6;
+    const muestrasEstablesRequeridas = 8;
 
     const pitchClasses = {
         'Do': 0, 'Do#': 1, 'Reb': 1, 'Re': 2, 'Re#': 3, 'Mib': 3,
@@ -410,6 +411,7 @@
         ruidoRms = 0;
         lecturasEstables = 0;
         ultimoMIDI = null;
+        ultimaDesviacion = null;
         if (detectedBox) detectedBox.textContent = 'Calibrando…';
         if (frequencyBox) frequencyBox.textContent = '— Hz';
         if (deviationBox) deviationBox.textContent = '— cents';
@@ -440,6 +442,7 @@
         if (rms < umbralRms) {
             lecturasEstables = 0;
             ultimoMIDI = null;
+            ultimaDesviacion = null;
             detectedBox.textContent = '—';
             frequencyBox.textContent = '— Hz';
             deviationBox.textContent = '— cents';
@@ -452,6 +455,7 @@
         if (!frecuencia) {
             lecturasEstables = 0;
             ultimoMIDI = null;
+            ultimaDesviacion = null;
             detectedBox.textContent = '—';
             frequencyBox.textContent = '— Hz';
             deviationBox.textContent = '— cents';
@@ -478,8 +482,12 @@
             : `${desviacion > 0 ? '+' : ''}${Math.round(desviacion)} cents${Math.abs(desviacion) <= 25 ? ' · afinada' : desviacion > 0 ? ' · aguda' : ' · grave'}`;
 
         if (midiObjetivo !== null && midi === midiObjetivo && Math.abs(desviacion) <= 25) {
-            lecturasEstables = ultimoMIDI === midi ? lecturasEstables + 1 : 1;
+            const lecturaEstable = ultimoMIDI === midi
+                && ultimaDesviacion !== null
+                && Math.abs(desviacion - ultimaDesviacion) <= 10;
+            lecturasEstables = lecturaEstable ? lecturasEstables + 1 : 1;
             ultimoMIDI = midi;
+            ultimaDesviacion = desviacion;
             if (lecturasEstables >= muestrasEstablesRequeridas) {
                 resultBox.textContent = `✅ Nota correcta: ${targetNote}. Afinación estable confirmada.`;
                 resultBox.classList.add('is-correct');
@@ -490,6 +498,7 @@
         } else {
             lecturasEstables = 0;
             ultimoMIDI = null;
+            ultimaDesviacion = null;
             resultBox.textContent = `Esperada: ${targetNote}. Toca esa nota y ajusta la afinación.`;
             resultBox.classList.remove('is-correct');
         }
@@ -562,6 +571,7 @@
         }
         lecturasEstables = 0;
         ultimoMIDI = null;
+        ultimaDesviacion = null;
         calibrando = false;
         statusBadge.textContent = '⚪ Micrófono liberado';
         statusBadge.className = 'audio-device-badge';
