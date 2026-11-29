@@ -312,6 +312,10 @@
             mostrarError('Tu navegador no soporta la API getUserMedia para captura de audio.');
             return;
         }
+        if (!window.AudioContext && !window.webkitAudioContext) {
+            mostrarError('Tu navegador no soporta Web Audio API y no puede analizar la nota.');
+            return;
+        }
 
         try {
             statusBadge.textContent = '⏳ Solicitando permiso...';
@@ -363,6 +367,13 @@
         analyser.fftSize = 32768;
         analyser.smoothingTimeConstant = 0.25;
         source.connect(analyser);
+        stream.getAudioTracks().forEach(track => {
+            track.addEventListener('ended', () => {
+                if (mediaStream !== stream) return;
+                liberarMicrofono();
+                mostrarError('La conexión del micrófono se interrumpió. Actívalo de nuevo para continuar.');
+            }, { once: true });
+        });
 
         const bufferLength = analyser.frequencyBinCount;
         const dataArray = new Uint8Array(bufferLength);
