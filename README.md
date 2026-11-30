@@ -118,11 +118,13 @@ El núcleo funcional del proyecto permite al estudiante seleccionar una nota fun
 
 ## 🔑 Usuarios de Demostración
 
-| Rol | Correo Electrónico | Contraseña | Cédula Validada | Propósito |
-| :--- | :--- | :--- | :--- | :--- |
-| **Administrador** | `admin@armonialab.test` | `password` | `1710034065` (Pichincha) | Acceso al panel administrativo y validaciones |
-| **Docente** | `demo@armonialab.test` | `password` | `0915284392` (Guayas) | Gestión de cursos y configuración de notas objetivo |
-| **Estudiante** | `estudiante@armonialab.test` | `password` | `0102030408` (Azuay) | Práctica de ejercicios y reconocimiento por micrófono |
+Los usuarios de demostración se crean únicamente en los entornos local y de
+pruebas mediante `php artisan db:seed`. Sus credenciales no se publican en este
+README y deben compartirse por un canal privado entre los integrantes.
+
+En producción, `docker/start.sh` ejecuta las migraciones pero omite los seeders
+de demostración. Las cuentas y contraseñas del servidor se administran desde el
+panel protegido y las variables sensibles se configuran en Render.
 
 ---
 
