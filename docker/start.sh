@@ -22,7 +22,14 @@ if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
 fi
 
 php artisan migrate --force
-php artisan db:seed --force
+
+# Los seeders contienen cuentas y contenido de demostracion. En produccion la
+# base persistente de Neon se administra mediante migraciones y el panel web.
+if [ "${APP_ENV:-production}" != "production" ]; then
+    php artisan db:seed --force
+else
+    echo "Seeders de demostracion omitidos en produccion."
+fi
 
 PORT_TO_USE="${PORT:-8000}"
 echo "Iniciando servidor ArmoníaLab en puerto ${PORT_TO_USE}..."
