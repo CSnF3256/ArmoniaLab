@@ -19,6 +19,12 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->environment('production')) {
+            $this->command?->warn('Los datos de demostración no se crean en producción.');
+
+            return;
+        }
+
         // 1. Geografía para Cascading Dropdowns
         $ecuador = Pais::firstOrCreate(['codigo' => 'EC'], ['nombre' => 'Ecuador']);
         $colombia = Pais::firstOrCreate(['codigo' => 'CO'], ['nombre' => 'Colombia']);
