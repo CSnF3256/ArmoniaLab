@@ -6,9 +6,9 @@
 ![Pruebas](https://img.shields.io/badge/pruebas-66%20aprobadas-1b8a5a?style=for-the-badge)
 ![Despliegue](https://img.shields.io/badge/despliegue-docker%20%7C%20render-0284c7?style=for-the-badge&logo=docker)
 
-ArmoníaLab es una plataforma web educativa orientada al aprendizaje práctico de la teoría musical, desarrollada con **PHP y Laravel 12** siguiendo estrictamente el patrón arquitectónico **Modelo-Vista-Controlador (MVC)**.
+ArmoníaLab es una plataforma web educativa orientada al aprendizaje práctico de la teoría musical, desarrollada con **PHP 8.2+ y Laravel 12** mediante el patrón arquitectónico **Modelo-Vista-Controlador (MVC)**.
 
-Este repositorio contiene la implementación del **Core Musical de cálculo y visualización interactiva de acordes**, la **validación en Back-End de datos sensibles**, la implementación de **dropdowns dependientes en cascada**, el módulo de **ejercicios con autocorrección inmediata**, el motor de **reconocimiento de audio en tiempo real mediante Web Audio API (FFT y RMS)** y las robustas **capas de seguridad, autenticación y despliegue en producción con PostgreSQL Neon y Render**.
+El proyecto incorpora un **Core Musical de cálculo y visualización de acordes**, validaciones en Back-End, dropdowns dependientes, ejercicios con autocorrección y recomendaciones, un afinador monofónico mediante Web Audio API y despliegue con Docker, Render y PostgreSQL Neon.
 
 ---
 
@@ -108,11 +108,20 @@ El núcleo funcional del proyecto permite al estudiante seleccionar una nota fun
 
 ## 🏗️ Arquitectura MVC y Componentes
 
-- `app/Http/Controllers/`: Controladores de negocio, autenticación, geo, ejercicios y panel Admin (`AcordeController`, `AuthController`, `CourseController`, `EjercicioController`, `GeoController`, `ProgresoController`, y subdirectorio `Admin/`).
-- `app/Http/Middleware/`: Filtros de control de acceso por roles (`EnsureUserIsAdmin`).
-- `app/Models/`: Modelos Eloquent (`User`, `Ejercicio`, `TipoAcorde`, `Course`, `Intento`, `Leccion`, `ProgresoLeccion`, `AcordeGuardado`, `Pais`, `Provincia`, `Ciudad`).
-- `app/Rules/`: Reglas de validación Back-End (`ValidEcuadorianCedula`, `ValidIntervalStructure`).
-- `app/Services/`: Servicios de cálculo armónico y recomendaciones (`AcordeService`, `RecomendacionService`).
+- `app/Models/`: modelos Eloquent, relaciones y persistencia en PostgreSQL o SQLite.
+- `resources/views/`: vistas Blade para la interfaz del estudiante, docente y administrador.
+- `app/Http/Controllers/`: coordinación de solicitudes, modelos, servicios y respuestas.
+- `app/Http/Requests/`: autorización y validación de formularios administrativos.
+- `app/Http/Middleware/`: protección por autenticación y roles.
+- `app/Rules/`: reglas de Back-End para cédula ecuatoriana y fórmulas armónicas.
+- `app/Contracts/` y `app/Services/`: abstracciones y lógica reutilizable del core musical, recomendaciones, evaluación y caché.
+
+Además de MVC se aplican los siguientes patrones:
+
+- **Strategy:** cada modalidad de ejercicio utiliza su propia estrategia de evaluación.
+- **Fallback:** las recomendaciones personalizadas recurren a ejercicios generales cuando no existen coincidencias.
+- **Cache-Aside:** el catálogo de tipos de acordes se conserva temporalmente y se invalida después del CRUD.
+- **Dependency Injection:** los controladores dependen de contratos registrados en `AppServiceProvider`.
 
 ---
 
