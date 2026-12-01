@@ -144,15 +144,20 @@ panel protegido y las variables sensibles se configuran en Render.
 ### Requisitos
 - PHP 8.2+ con extensiones requeridas (`pdo_sqlite`, `pdo_pgsql`, `mbstring`, `openssl`, etc.).
 - Composer 2.x
+- Node.js y npm para compilar los recursos de Vite.
+- Docker Desktop opcional para ejecutar el entorno en un contenedor.
 
 ### Pasos
 1. Clonar el repositorio: `git clone <URL_DEL_REPOSITORIO>`
 2. Ingresar al directorio: `cd ProyectoFinal`
 3. Instalar dependencias: `composer install`
 4. Configurar el entorno: `cp .env.example .env` y generar clave con `php artisan key:generate`
-5. Crear base de datos SQLite: `touch database/database.sqlite`
-6. Migrar y poblar datos: `php artisan migrate --seed`
-7. Levantar servidor local: `php artisan serve` (abrir en `http://127.0.0.1:8000`)
+5. Crear `database/database.sqlite` (`touch database/database.sqlite` en Linux/macOS o `New-Item database/database.sqlite -ItemType File -Force` en PowerShell).
+6. Migrar y cargar los datos de demostración locales: `php artisan migrate --seed`.
+7. Instalar y compilar recursos: `npm install` y `npm run build`.
+8. Levantar el servidor: `php artisan serve` y abrir `http://127.0.0.1:8000`.
+
+El archivo `.env` no se versiona. Cada integrante debe generar su propia `APP_KEY` y configurar su propia conexión de base de datos.
 
 ---
 
@@ -168,6 +173,8 @@ El proyecto cuenta con una robusta suite de pruebas automatizadas que cubren el 
 
 La aplicación está desplegada en producción mediante contenedores Docker conectados a una base de datos PostgreSQL alojada en **Neon**:
 - **URL Pública:** https://armonialab.onrender.com (requiere conexión **HTTPS** activa para habilitar la captura de micrófono mediante `getUserMedia`).
+- Render ejecuta las migraciones automáticamente, pero omite los seeders de demostración cuando `APP_ENV=production`.
+- `APP_KEY`, `APP_URL` y `DB_URL` se configuran como variables privadas de Render y nunca se incluyen en Git.
 - Para comprobar las tablas creadas en Neon, ejecuta en su SQL Editor:
   `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;`
 
