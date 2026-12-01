@@ -3,8 +3,8 @@
         <div class="audio-title-group">
             <div class="audio-mic-icon">🎙️</div>
             <div>
-                <h3 style="margin:0;font-size:1.1rem;color:#1e1b4b;">Entrada de micrófono en tiempo real</h3>
-                <p style="margin:0;font-size:.88rem;color:#6b7280;">Comprueba tu interpretación instrumental o vocal mientras resuelves el ejercicio.</p>
+                <h3 class="audio-captura-heading">Entrada de micrófono en tiempo real</h3>
+                <p class="audio-captura-description">Comprueba tu interpretación instrumental o vocal mientras resuelves el ejercicio.</p>
             </div>
         </div>
         <span class="audio-device-badge" id="audio-device-status">
@@ -60,8 +60,8 @@
         <div class="audio-recognition-result" id="audio-recognition-result" aria-live="polite">
             Activa el micrófono y toca una sola nota.
         </div>
-        <p style="margin:.6rem 0 0;color:#6b7280;font-size:.8rem;">Una desviación positiva indica que la nota está aguda; una negativa, grave.</p>
-        <p style="margin:.6rem 0 0;color:#6b7280;font-size:.8rem;">
+        <p class="audio-captura-note-help">Una desviación positiva indica que la nota está aguda; una negativa, grave.</p>
+        <p class="audio-captura-note-help">
             El análisis se realiza en este navegador. ArmoníaLab no graba ni envía tu audio al servidor.
         </p>
     </div>

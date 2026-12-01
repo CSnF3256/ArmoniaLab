@@ -16,7 +16,7 @@
                 <span class="badge-skill">{{ $ejercicio->habilidad }}</span>
                 <span class="badge-difficulty {{ strtolower($ejercicio->dificultad) }}">{{ $ejercicio->dificultad }}</span>
                 @php $modalidadLabel = \App\Models\Ejercicio::modalidades()[$ejercicio->modalidad ?? 'clasica'] ?? 'Clásica'; @endphp
-                <span class="badge-skill" style="background:#e0e7ff;color:#3730a3;margin-left:.25rem;" title="Modalidad de presentación">
+                <span class="badge-skill exercise-modality-badge" title="Modalidad de presentación">
                     🎓 {{ $modalidadLabel }}
                 </span>
             </div>
@@ -42,14 +42,14 @@
 
             {{-- Pista contextual (si el admin la configuró) --}}
             @if($pista)
-                <div class="exercise-hint-box mb-3" style="background:#fef9c3;border-left:4px solid #ca8a04;padding:.75rem 1rem;border-radius:6px;">
+                <div class="exercise-hint-box mb-3">
                     💡 <strong>Pista:</strong> {{ $pista }}
                 </div>
             @endif
 
             {{-- Contador regresivo (si hay tiempo límite configurado) --}}
             @if($tiempoLim > 0)
-                <div class="exercise-timer mb-3" id="timer-box" style="font-weight:600;color:#dc2626;">
+                <div class="exercise-timer mb-3" id="timer-box">
                     ⏱ Tiempo restante: <span id="timer-display">{{ $tiempoLim }}</span>s
                 </div>
             @endif
@@ -60,9 +60,9 @@
                 {{-- Modalidad: Verdadero o Falso --}}
                 <div class="options-container">
                     <label class="options-label">¿La afirmación es verdadera o falsa?</label>
-                    <div class="options-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="options-grid options-grid-two">
                         @foreach(['Verdadero', 'Falso'] as $idx => $val)
-                            <label class="option-card" for="opcion_{{ $idx }}" style="font-size:1.1rem;justify-content:center;">
+                            <label class="option-card option-card-centered-large" for="opcion_{{ $idx }}">
                                 <input type="radio" id="opcion_{{ $idx }}" name="respuesta" value="{{ $val }}" required>
                                 <span class="option-indicator">{{ $val === 'Verdadero' ? '✓' : '✗' }}</span>
                                 <span class="option-text">{{ $val }}</span>
@@ -75,14 +75,13 @@
                 {{-- Modalidad: Ordenar notas --}}
                 <div class="options-container">
                     <label class="options-label">Escribe las notas en el orden correcto (separadas por " - "):</label>
-                    <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;">
+                    <div class="note-option-list">
                         @foreach($opciones as $nota)
-                            <span class="badge-skill" style="cursor:default;">{{ $nota }}</span>
+                            <span class="badge-skill">{{ $nota }}</span>
                         @endforeach
                     </div>
-                    <input type="text" name="respuesta" class="form-control" required
-                           placeholder="Ej: Do - Mi - Sol"
-                           style="width:100%;padding:.6rem 1rem;border:1px solid #d1d5db;border-radius:8px;font-size:1rem;">
+                    <input type="text" name="respuesta" class="form-control exercise-answer-input" required
+                           placeholder="Ej: Do - Mi - Sol">
                     <p class="field-help text-sm text-muted mt-1">Separa las notas con " - " (espacio, guión, espacio).</p>
                 </div>
 
@@ -105,11 +104,11 @@
                 {{-- Modalidad: Seleccionar intervalo --}}
                 <div class="options-container">
                     <label class="options-label">Selecciona el intervalo correcto en semitonos:</label>
-                    <div class="options-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <div class="options-grid options-grid-four">
                         @foreach($opciones as $opcion)
-                            <label class="option-card" for="opcion_{{ $loop->index }}" style="text-align:center;flex-direction:column;gap:.25rem;">
+                            <label class="option-card option-card-stacked option-card-centered option-card-tight" for="opcion_{{ $loop->index }}">
                                 <input type="radio" id="opcion_{{ $loop->index }}" name="respuesta" value="{{ $opcion }}" required>
-                                <span class="option-indicator" style="font-size:1.5rem;">{{ $opcion }}</span>
+                                <span class="option-indicator option-indicator-large">{{ $opcion }}</span>
                                 <span class="option-text text-sm">st</span>
                             </label>
                         @endforeach
@@ -122,9 +121,9 @@
                     <label class="options-label">¿Cuál de estas notas <strong>NO</strong> pertenece al acorde?</label>
                     <div class="options-grid">
                         @foreach($opciones as $opcion)
-                            <label class="option-card" for="opcion_{{ $loop->index }}" style="border-color:#fca5a5;">
+                            <label class="option-card option-card-error" for="opcion_{{ $loop->index }}">
                                 <input type="radio" id="opcion_{{ $loop->index }}" name="respuesta" value="{{ $opcion }}" required>
-                                <span class="option-indicator" style="background:#fef2f2;color:#dc2626;">{{ chr(65 + $loop->index) }}</span>
+                                <span class="option-indicator option-indicator-error">{{ chr(65 + $loop->index) }}</span>
                                 <span class="option-text">{{ $opcion }}</span>
                             </label>
                         @endforeach
@@ -159,7 +158,7 @@
                     </div>
 
                     <div class="dragdrop-preview mt-3" id="dragdrop-preview" style="display:none;">
-                        <strong>Tu respuesta:</strong> <span id="preview-text" style="font-family:monospace;"></span>
+                        <strong>Tu respuesta:</strong> <span id="preview-text" class="monospace-preview-text"></span>
                     </div>
 
                     @if(count($opciones) === 0)
@@ -181,12 +180,12 @@
                     @endphp
 
                     @if($contextoProg)
-                        <div class="progresion-context-box mb-3" style="background:#f0fdf4;border-left:4px solid #22c55e;padding:.75rem 1rem;border-radius:6px;">
+                        <div class="progresion-context-box mb-3">
                             🎼 <strong>Contexto armónico:</strong> {{ $contextoProg }}
                         </div>
                     @endif
                     @if($reglasTxt)
-                        <div class="progresion-rules-box mb-3" style="background:#eff6ff;border-left:4px solid #3b82f6;padding:.75rem 1rem;border-radius:6px;">
+                        <div class="progresion-rules-box mb-3">
                             📐 <strong>Regla armónica:</strong> {{ $reglasTxt }}
                         </div>
                     @endif
@@ -205,7 +204,7 @@
 
                     <div class="progresion-preview mt-3" id="progresion-preview" style="display:none;">
                         <strong>Progresión armada:</strong>
-                        <span id="progresion-text" style="font-family:monospace;font-size:1.1rem;"></span>
+                        <span id="progresion-text" class="monospace-preview-text progresion-preview-text"></span>
                     </div>
                 </div>
 
@@ -242,11 +241,11 @@
 
                 <div class="options-container">
                     <label class="options-label">¿Cómo se percibe la melodía respecto al metrónomo?</label>
-                    <div class="options-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="options-grid options-grid-three">
                         @foreach($opcionesRitmo as $opcion)
-                            <label class="option-card" for="opcion_{{ $loop->index }}" style="justify-content:center;text-align:center;flex-direction:column;gap:.35rem;">
+                            <label class="option-card option-card-stacked option-card-centered option-card-loose" for="opcion_{{ $loop->index }}">
                                 <input type="radio" id="opcion_{{ $loop->index }}" name="respuesta" value="{{ $opcion }}" required>
-                                <span class="option-indicator" style="font-size:1.3rem;">
+                                <span class="option-indicator option-indicator-medium">
                                     {{ str_contains(strtolower($opcion), 'adelant') ? '⏩' : (str_contains(strtolower($opcion), 'atras') ? '⏪' : '🎯') }}
                                 </span>
                                 <span class="option-text font-semibold">{{ $opcion }}</span>

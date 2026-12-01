@@ -12,7 +12,7 @@
     <meta property="og:description" content="@yield('meta_description', 'Aprende teoría musical con construcción de acordes, ejercicios interactivos y recomendaciones personalizadas en ArmoníaLab.')">
     <meta property="og:locale" content="es_EC">
     <meta property="og:url" content="{{ url()->current() }}">
-    <link rel="stylesheet" href="/css/app.css?v=4">
+    <link rel="stylesheet" href="/css/app.css?v=5">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">

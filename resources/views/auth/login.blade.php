@@ -14,10 +14,10 @@
         <input id="password" name="password" type="password" required>
         @error('password') <p class="error">{{ $message }}</p> @enderror
 
-        <div style="margin: 1rem 0; display: flex; align-items: center;">
-            <label for="remember_me" style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                <input id="remember_me" type="checkbox" name="remember" style="width: 1.1rem; height: 1.1rem; accent-color: var(--purple); cursor: pointer;">
-                <span style="font-size: 0.9rem; font-weight: 500; color: var(--ink);">Recordarme</span>
+        <div class="remember-me-row">
+            <label for="remember_me" class="remember-me-label">
+                <input id="remember_me" type="checkbox" name="remember" class="remember-me-checkbox">
+                <span class="remember-me-text">Recordarme</span>
             </label>
         </div>
 
