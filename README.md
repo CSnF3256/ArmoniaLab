@@ -3,7 +3,7 @@
 ![Estado del proyecto](https://img.shields.io/badge/estado-avance%20audio%20y%20seguridad-6d3fc0?style=for-the-badge)
 ![Laravel](https://img.shields.io/badge/Laravel-12-ff2d20?style=for-the-badge&logo=laravel)
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777bb4?style=for-the-badge&logo=php)
-![Pruebas](https://img.shields.io/badge/pruebas-66%20aprobadas-1b8a5a?style=for-the-badge)
+![Pruebas](https://img.shields.io/badge/pruebas-90%20aprobadas-1b8a5a?style=for-the-badge)
 ![Despliegue](https://img.shields.io/badge/despliegue-docker%20%7C%20render-0284c7?style=for-the-badge&logo=docker)
 
 ArmoníaLab es una plataforma web educativa orientada al aprendizaje práctico de la teoría musical, desarrollada con **PHP 8.2+ y Laravel 12** mediante el patrón arquitectónico **Modelo-Vista-Controlador (MVC)**.
@@ -163,9 +163,12 @@ El archivo `.env` no se versiona. Cada integrante debe generar su propia `APP_KE
 
 ## 🧪 Batería de Pruebas Automáticas
 
-El proyecto cuenta con una robusta suite de pruebas automatizadas que cubren el funcionamiento del sistema:
-- **66 pruebas y 218 afirmaciones aprobadas** en total.
-- Comando de ejecución: `php artisan test`
+El proyecto cuenta con pruebas unitarias y de integración para autenticación, roles, CRUD, validaciones, dropdowns, estrategias de evaluación, recomendaciones, caché, audio y seguridad de producción:
+
+- **90 pruebas y 303 aserciones aprobadas**.
+- Ejecución completa: `php artisan test`.
+- Ejecución de un archivo: `php artisan test tests/Feature/AudioCapturaTest.php`.
+- Formato PHP sin modificar archivos: `./vendor/bin/pint --test`.
 
 ---
 
