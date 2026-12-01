@@ -22,6 +22,7 @@ class ValidIntervalStructure implements ValidationRule
 
         if (trim($cleaned) === '') {
             $fail('La estructura de intervalos no puede estar vacía.');
+
             return;
         }
 
@@ -30,6 +31,7 @@ class ValidIntervalStructure implements ValidationRule
         foreach ($parts as $part) {
             if (! is_numeric($part) || (int) $part != $part) {
                 $fail('Todos los intervalos deben ser valores numéricos enteros en semitonos.');
+
                 return;
             }
         }
@@ -38,22 +40,26 @@ class ValidIntervalStructure implements ValidationRule
 
         if (count($semitones) < 3) {
             $fail('Un acorde armónico debe contener al menos 3 notas (por ejemplo [0, 4, 7] para una tríada).');
+
             return;
         }
 
         if ($semitones[0] !== 0) {
             $fail('La estructura del acorde debe comenzar obligatoriamente en 0 (semitono correspondiente a la tónica o fundamental).');
+
             return;
         }
 
         for ($i = 1; $i < count($semitones); $i++) {
             if ($semitones[$i] <= $semitones[$i - 1]) {
                 $fail('Los intervalos en semitonos deben ser estrictamente crecientes (ej: 0, 4, 7).');
+
                 return;
             }
 
             if ($semitones[$i] > 24) {
                 $fail("El intervalo {$semitones[$i]} excede el límite armónico de 2 octavas (máximo 24 semitonos).");
+
                 return;
             }
         }

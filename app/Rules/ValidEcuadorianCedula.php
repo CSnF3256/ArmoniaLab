@@ -18,6 +18,7 @@ class ValidEcuadorianCedula implements ValidationRule
         // 1. Longitud exacta y solo dígitos
         if (! preg_match('/^[0-9]{10}$/', $cedula)) {
             $fail('La cédula debe contener exactamente 10 dígitos numéricos.');
+
             return;
         }
 
@@ -25,6 +26,7 @@ class ValidEcuadorianCedula implements ValidationRule
         $provincia = (int) substr($cedula, 0, 2);
         if (($provincia < 1 || $provincia > 24) && $provincia !== 30) {
             $fail('Los dos primeros dígitos de la cédula no corresponden a una provincia válida de Ecuador (01-24).');
+
             return;
         }
 
@@ -32,6 +34,7 @@ class ValidEcuadorianCedula implements ValidationRule
         $tercerDigito = (int) $cedula[2];
         if ($tercerDigito >= 6) {
             $fail('El tercer dígito de la cédula de persona natural debe ser menor a 6.');
+
             return;
         }
 

@@ -93,8 +93,8 @@ class EjercicioController extends Controller
 
         $puntos = $esCorrecta ? $ejercicio->puntos : 0;
         $explicacion = $esCorrecta
-            ? '¡Respuesta correcta! ' . ($ejercicio->explicacion ?? 'Has aplicado correctamente las reglas armónicas.')
-            : 'Respuesta incorrecta. ' . ($ejercicio->explicacion ?? "La respuesta esperada era: {$respuestaCorrecta}.");
+            ? '¡Respuesta correcta! '.($ejercicio->explicacion ?? 'Has aplicado correctamente las reglas armónicas.')
+            : 'Respuesta incorrecta. '.($ejercicio->explicacion ?? "La respuesta esperada era: {$respuestaCorrecta}.");
 
         // 1. Registrar el intento
         $intento = Intento::create([

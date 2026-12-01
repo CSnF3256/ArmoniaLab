@@ -43,6 +43,7 @@ class ProgresoLeccion extends Model
         if ($this->intentos_totales <= 0) {
             return 0.0;
         }
+
         return round(($this->intentos_correctos / $this->intentos_totales) * 100, 1);
     }
 }

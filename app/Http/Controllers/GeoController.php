@@ -15,6 +15,7 @@ class GeoController extends Controller
     public function provincias(Pais $pais): JsonResponse
     {
         $provincias = $pais->provincias()->select('id', 'nombre')->orderBy('nombre')->get();
+
         return response()->json($provincias);
     }
 
@@ -24,6 +25,7 @@ class GeoController extends Controller
     public function ciudades(Provincia $provincia): JsonResponse
     {
         $ciudades = $provincia->ciudades()->select('id', 'nombre')->orderBy('nombre')->get();
+
         return response()->json($ciudades);
     }
 
@@ -34,6 +36,7 @@ class GeoController extends Controller
     public function leccionesDeCurso(Course $course): JsonResponse
     {
         $lecciones = $course->lecciones()->select('id', 'titulo', 'habilidad')->orderBy('orden')->get();
+
         return response()->json($lecciones);
     }
 }

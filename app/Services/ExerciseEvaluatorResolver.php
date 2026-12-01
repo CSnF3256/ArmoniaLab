@@ -7,6 +7,7 @@ use App\Services\Exercises\Evaluators\IntervalEvaluator;
 use App\Services\Exercises\Evaluators\MultipleChoiceEvaluator;
 use App\Services\Exercises\Evaluators\NoteOrderEvaluator;
 use App\Services\Exercises\Evaluators\TrueFalseEvaluator;
+use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
 class ExerciseEvaluatorResolver
@@ -27,7 +28,7 @@ class ExerciseEvaluatorResolver
     /** @var array<string, ExerciseEvaluator> */
     private array $instances = [];
 
-    public function __construct(private readonly \Illuminate\Contracts\Container\Container $container) {}
+    public function __construct(private readonly Container $container) {}
 
     public function resolve(string $modality): ExerciseEvaluator
     {

@@ -136,5 +136,4 @@ class AdminEjercicioController extends Controller
         return redirect()->route('admin.ejercicios.index')
             ->with('success', 'Ejercicio eliminado exitosamente.');
     }
-
 }
