@@ -11,6 +11,7 @@ class AcordeService implements AcordeServiceContract
      * Las 12 clases cromáticas de notas musicales en notación latina y americana.
      */
     public const NOTAS_LATINAS = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+
     public const NOTAS_ANGLO = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
     public const ENARMONIAS = [
@@ -51,8 +52,8 @@ class AcordeService implements AcordeServiceContract
     /**
      * Construye y calcula las notas de un acorde musical.
      *
-     * @param string $fundamental Nota fundamental (ej: 'Do', 'C', 'Fa#', 'G')
-     * @param TipoAcorde|int|array $tipoAcorde Modelo TipoAcorde, ID, o arreglo de semitonos
+     * @param  string  $fundamental  Nota fundamental (ej: 'Do', 'C', 'Fa#', 'G')
+     * @param  TipoAcorde|int|array  $tipoAcorde  Modelo TipoAcorde, ID, o arreglo de semitonos
      * @return array Detalle completo con notas, intervalos, pasos matemáticos y teclas de teclado
      */
     public function construir(string $fundamental, TipoAcorde|int|array $tipoAcorde): array
@@ -82,7 +83,7 @@ class AcordeService implements AcordeServiceContract
             $simbolo = '';
             $tipoId = null;
         } else {
-            throw new \InvalidArgumentException("Tipo de acorde no reconocido.");
+            throw new \InvalidArgumentException('Tipo de acorde no reconocido.');
         }
 
         $notasResultantes = [];
@@ -115,7 +116,7 @@ class AcordeService implements AcordeServiceContract
         }
 
         $nombreCompleto = "{$fundamentalNormalizada} {$nombreTipo}";
-        $cifradoCompleto = self::NOTAS_ANGLO[$indiceFundamental] . ($simbolo === 'M' ? '' : $simbolo);
+        $cifradoCompleto = self::NOTAS_ANGLO[$indiceFundamental].($simbolo === 'M' ? '' : $simbolo);
 
         return [
             'fundamental' => $fundamentalNormalizada,

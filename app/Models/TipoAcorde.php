@@ -37,6 +37,7 @@ class TipoAcorde extends Model
         }
 
         $parts = explode(',', str_replace(['[', ']', ' '], '', $raw));
+
         return array_values(array_filter(array_map('trim', $parts), 'is_numeric'));
     }
 

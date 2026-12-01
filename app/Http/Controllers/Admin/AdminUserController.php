@@ -57,7 +57,7 @@ class AdminUserController extends Controller
                 'required',
                 'string',
                 'unique:users,cedula',
-                new ValidEcuadorianCedula(),
+                new ValidEcuadorianCedula,
             ],
 
             // DROPDOWNS DEPENDIENTES: Claves foráneas validadas en BD
@@ -130,7 +130,7 @@ class AdminUserController extends Controller
                 'required',
                 'string',
                 Rule::unique('users')->ignore($usuario->id),
-                new ValidEcuadorianCedula(),
+                new ValidEcuadorianCedula,
             ],
 
             // DROPDOWNS DEPENDIENTES

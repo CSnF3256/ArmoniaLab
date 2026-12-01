@@ -15,8 +15,11 @@ class EjercicioAutocorrectionTest extends TestCase
     use RefreshDatabase;
 
     protected User $estudiante;
+
     protected Course $curso;
+
     protected Leccion $leccion;
+
     protected Ejercicio $ejercicio;
 
     protected function setUp(): void

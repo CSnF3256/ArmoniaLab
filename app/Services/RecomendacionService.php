@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Contracts\RecomendacionServiceContract;
-use App\Models\Intento;
 use App\Models\User;
 use App\Services\Recommendations\RecommendationFallbackResolver;
 

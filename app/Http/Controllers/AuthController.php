@@ -60,19 +60,19 @@ class AuthController extends Controller
     public function register(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
-            'cedula'   => ['nullable', 'string', 'unique:users,cedula', new ValidEcuadorianCedula()],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'cedula' => ['nullable', 'string', 'unique:users,cedula', new ValidEcuadorianCedula],
             'password' => ['required', 'confirmed', 'min:8'],
         ], [
             'cedula.unique' => 'Esta cédula ya se encuentra registrada.',
         ]);
 
         $user = User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'cedula'   => $data['cedula'] ?? null,
-            'role'     => 'estudiante',
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'cedula' => $data['cedula'] ?? null,
+            'role' => 'estudiante',
             'password' => Hash::make($data['password']),
         ]);
 

@@ -60,7 +60,7 @@ class AcordeController extends Controller
     public function calcular(Request $request)
     {
         $validated = $request->validate([
-            'fundamental' => ['required', 'string', 'in:' . implode(',', $this->acordeService->availableNotes())],
+            'fundamental' => ['required', 'string', 'in:'.implode(',', $this->acordeService->availableNotes())],
             'tipo_id' => ['required', 'integer', 'exists:tipo_acordes,id'],
         ], [
             'fundamental.required' => 'Debe seleccionar una nota fundamental.',
@@ -91,7 +91,7 @@ class AcordeController extends Controller
     public function guardar(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'fundamental' => ['required', 'string', 'in:' . implode(',', $this->acordeService->availableNotes())],
+            'fundamental' => ['required', 'string', 'in:'.implode(',', $this->acordeService->availableNotes())],
             'tipo_id' => ['required', 'integer', 'exists:tipo_acordes,id'],
         ]);
 

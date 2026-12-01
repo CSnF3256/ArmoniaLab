@@ -32,7 +32,7 @@ class Ejercicio extends Model
     {
         return [
             'datos_pregunta' => 'array',
-            'metadata'       => 'array',
+            'metadata' => 'array',
         ];
     }
 
@@ -43,15 +43,15 @@ class Ejercicio extends Model
     public static function modalidades(): array
     {
         return [
-            'clasica'               => 'Clásica (opción múltiple estándar)',
-            'completar_secuencia'   => 'Completar secuencia de notas',
+            'clasica' => 'Clásica (opción múltiple estándar)',
+            'completar_secuencia' => 'Completar secuencia de notas',
             'seleccionar_intervalo' => 'Seleccionar intervalo correcto',
-            'verdadero_falso'       => 'Verdadero o Falso',
-            'ordenar_notas'         => 'Ordenar notas de menor a mayor',
-            'detectar_error'        => 'Detectar la nota errónea en el acorde',
-            'construccion_visual'   => 'Construcción Visual (Drag & Drop)',
-            'progresion_funcional'  => 'Progresiones Funcionales (tablero)',
-            'sincronia_ritmica'     => 'Sincronía Rítmica (Metrónomo)',
+            'verdadero_falso' => 'Verdadero o Falso',
+            'ordenar_notas' => 'Ordenar notas de menor a mayor',
+            'detectar_error' => 'Detectar la nota errónea en el acorde',
+            'construccion_visual' => 'Construcción Visual (Drag & Drop)',
+            'progresion_funcional' => 'Progresiones Funcionales (tablero)',
+            'sincronia_ritmica' => 'Sincronía Rítmica (Metrónomo)',
         ];
     }
 
