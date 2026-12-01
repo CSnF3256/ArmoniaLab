@@ -36,6 +36,32 @@ body {
     margin: auto;
 }
 
+.skip-link {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.75rem;
+    z-index: 200;
+    padding: 0.65rem 1rem;
+    transform: translateY(-150%);
+    border-radius: 8px;
+    background: var(--purple-dark);
+    color: var(--white);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.brand:focus-visible,
+.nav-links a:focus-visible,
+.nav-links button:focus-visible,
+.skip-link:focus-visible {
+    outline: 3px solid var(--purple-light);
+    outline-offset: 3px;
+}
+
 .site-header {
     background: var(--white);
     border-bottom: 1px solid var(--line);
