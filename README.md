@@ -3,7 +3,7 @@
 ![Estado del proyecto](https://img.shields.io/badge/estado-avance%20audio%20y%20seguridad-6d3fc0?style=for-the-badge)
 ![Laravel](https://img.shields.io/badge/Laravel-12-ff2d20?style=for-the-badge&logo=laravel)
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777bb4?style=for-the-badge&logo=php)
-![Pruebas](https://img.shields.io/badge/pruebas-93%20aprobadas-1b8a5a?style=for-the-badge)
+![Pruebas](https://img.shields.io/badge/pruebas-97%20aprobadas-1b8a5a?style=for-the-badge)
 ![Despliegue](https://img.shields.io/badge/despliegue-docker%20%7C%20render-0284c7?style=for-the-badge&logo=docker)
 
 ArmoníaLab es una plataforma web educativa orientada al aprendizaje práctico de la teoría musical, desarrollada con **PHP 8.2+ y Laravel 12** mediante el patrón arquitectónico **Modelo-Vista-Controlador (MVC)**.
@@ -103,7 +103,7 @@ El núcleo funcional del proyecto permite al estudiante seleccionar una nota fun
 
 ## 🧠 Ejercicios con Autocorrección y Recomendaciones Adaptativas
 
-- **Autocorrección en Servidor (`EjercicioController@responder`):** Evalúa las respuestas del estudiante (incluyendo detección de notas por micrófono o selección múltiple), registrando intentos con puntaje y tiempo.
+- **Autocorrección en Servidor:** `EjercicioController@responder` selecciona la estrategia de evaluación y `ExerciseAttemptService` registra el intento y el progreso dentro de una transacción, evitando datos parciales si ocurre un error.
 - **Recomendaciones Adaptativas (`RecomendacionService`):** Agrupa intentos por habilidad, clasifica el dominio del alumno y genera alertas dinámicas de refuerzo ante debilidades detectadas.
 
 ---
@@ -165,7 +165,7 @@ El archivo `.env` no se versiona. Cada integrante debe generar su propia `APP_KE
 
 El proyecto cuenta con pruebas unitarias y de integración para autenticación, roles, CRUD, validaciones, dropdowns, estrategias de evaluación, recomendaciones, caché, audio y seguridad de producción:
 
-- **93 pruebas y 325 aserciones aprobadas**.
+- **97 pruebas y 349 aserciones aprobadas**.
 - Ejecución completa: `php artisan test`.
 - Ejecución de un archivo: `php artisan test tests/Feature/AudioCapturaTest.php`.
 - Formato PHP sin modificar archivos: `./vendor/bin/pint --test`.
