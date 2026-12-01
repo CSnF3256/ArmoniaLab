@@ -173,6 +173,45 @@ class AdminCoreCrudTest extends TestCase
         );
     }
 
+    public function test_creacion_y_edicion_reutilizan_los_campos_del_formulario(): void
+    {
+        [$admin, , , , $ejercicio] = $this->crearDatosDeEjercicio();
+
+        foreach ([
+            route('admin.ejercicios.create'),
+            route('admin.ejercicios.edit', $ejercicio),
+        ] as $url) {
+            $this->actingAs($admin)
+                ->get($url)
+                ->assertOk()
+                ->assertSee('name="course_id"', false)
+                ->assertSee('name="leccion_id"', false)
+                ->assertSee('name="metadata_contexto"', false)
+                ->assertSee('name="metadata_reglas"', false)
+                ->assertSee('name="audio_nota_objetivo"', false)
+                ->assertSee('async function cargarLecciones', false);
+        }
+    }
+
+    public function test_edicion_muestra_la_configuracion_avanzada_existente(): void
+    {
+        [$admin, , , , $ejercicio] = $this->crearDatosDeEjercicio();
+        $ejercicio->update([
+            'modalidad' => 'progresion_funcional',
+            'metadata' => [
+                'contexto' => 'Progresión ii-V-I en Do Mayor',
+                'reglas' => 'La dominante resuelve a la tónica',
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.ejercicios.edit', $ejercicio))
+            ->assertOk()
+            ->assertSee('value="Progresión ii-V-I en Do Mayor"', false)
+            ->assertSee('value="La dominante resuelve a la tónica"', false)
+            ->assertSee("'construccion_visual', 'progresion_funcional'", false);
+    }
+
     private function crearDatosDeEjercicio(): array
     {
         $admin = User::factory()->create(['role' => 'admin']);
