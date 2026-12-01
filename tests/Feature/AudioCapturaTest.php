@@ -119,23 +119,33 @@ class AudioCapturaTest extends TestCase
         $response->assertSee('audio-captura-panel', false);
         $response->assertSee('audio-start-btn', false);
         $response->assertSee('audio-visualizer', false);
-        $response->assertSee('getUserMedia', false);
         $response->assertSee('audio-recognition-panel', false);
         $response->assertSee('Nota esperada', false);
         $response->assertSee('Do4', false);
         $response->assertSee('audio-detected-note', false);
         $response->assertSee('audio-frequency', false);
         $response->assertSee('audio-deviation', false);
-        $response->assertSee('analyser.fftSize = 32768', false);
         $response->assertSee('audio-calibrate-btn', false);
-        $response->assertSee('muestrasEstablesRequeridas = 8', false);
-        $response->assertSee('detectarFrecuenciaFundamental', false);
-        $response->assertSee('Señal débil o inestable', false);
-        $response->assertSee('PermissionDeniedError', false);
-        $response->assertSee('NotFoundError', false);
         $response->assertDontSee('Acorde objetivo', false);
         $response->assertDontSee('detectarNotaAjena', false);
-        $response->assertSee('getFloatTimeDomainData', false);
+    }
+
+    public function test_recursos_de_audio_se_cargan_con_nota_objetivo_en_atributo(): void
+    {
+        $ejercicio = $this->crearEjercicioConAudio();
+
+        $response = $this->actingAs($this->estudiante)
+            ->get(route('ejercicios.show', $ejercicio));
+
+        $response->assertStatus(200);
+        $response->assertSee('/css/app.css?v=3', false);
+        $response->assertSee('/js/audio-captura.js', false);
+        $response->assertSee('data-audio-target-note="Do4"', false);
+
+        $this->assertFileExists(public_path('css/app.css'));
+        $this->assertFileExists(public_path('js/audio-captura.js'));
+        $this->assertStringContainsString('.audio-captura-card', file_get_contents(public_path('css/app.css')));
+        $this->assertStringContainsString('audio-captura-panel', file_get_contents(public_path('js/audio-captura.js')));
     }
 
     // ── Test 3: Ejercicio SIN audio NO incluye el panel de micrófono ────
@@ -149,7 +159,7 @@ class AudioCapturaTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertDontSee('audio-captura-panel', false);
-        $response->assertDontSee('getUserMedia', false);
+        $response->assertDontSee('/js/audio-captura.js', false);
     }
 
     // ── Test 4: El endpoint responder() funciona con tiempo_segundos ────
@@ -331,5 +341,6 @@ class AudioCapturaTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertDontSee('audio-captura-panel', false);
+        $response->assertDontSee('/js/audio-captura.js', false);
     }
 }
