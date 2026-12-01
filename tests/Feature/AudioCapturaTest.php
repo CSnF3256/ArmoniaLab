@@ -138,7 +138,7 @@ class AudioCapturaTest extends TestCase
             ->get(route('ejercicios.show', $ejercicio));
 
         $response->assertStatus(200);
-        $response->assertSee('/css/app.css?v=3', false);
+        $response->assertSee('/css/app.css?v=5', false);
         $response->assertSee('/js/audio-captura.js', false);
         $response->assertSee('data-audio-target-note="Do4"', false);
 
