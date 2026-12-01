@@ -13,14 +13,17 @@ class MusicalCoreTest extends TestCase
     use RefreshDatabase;
 
     protected AcordeService $service;
+
     protected TipoAcorde $tipoMayor;
+
     protected TipoAcorde $tipoMenor;
+
     protected TipoAcorde $tipoSiete;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new AcordeService();
+        $this->service = new AcordeService;
 
         $this->tipoMayor = TipoAcorde::create([
             'nombre' => 'Mayor',

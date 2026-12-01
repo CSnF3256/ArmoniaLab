@@ -15,8 +15,11 @@ class BackendValidationTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected Pais $pais;
+
     protected Provincia $provincia;
+
     protected Ciudad $ciudad;
 
     protected function setUp(): void

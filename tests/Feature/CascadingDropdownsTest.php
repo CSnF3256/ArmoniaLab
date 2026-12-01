@@ -16,12 +16,19 @@ class CascadingDropdownsTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected Pais $paisEcuador;
+
     protected Pais $paisColombia;
+
     protected Provincia $pichincha;
+
     protected Provincia $antioquia;
+
     protected Ciudad $quito;
+
     protected Course $curso;
+
     protected Leccion $leccion;
 
     protected function setUp(): void
