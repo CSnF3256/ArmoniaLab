@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\ExerciseAttemptServiceContract;
 use App\Contracts\RecomendacionServiceContract;
 use App\Models\Ejercicio;
-use App\Models\Intento;
-use App\Models\ProgresoLeccion;
 use App\Services\ExerciseEvaluatorResolver;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,6 +14,7 @@ class EjercicioController extends Controller
     public function __construct(
         protected RecomendacionServiceContract $recomendacionService,
         protected ExerciseEvaluatorResolver $exerciseEvaluatorResolver,
+        protected ExerciseAttemptServiceContract $exerciseAttemptService,
     ) {}
 
     /**
@@ -91,45 +91,15 @@ class EjercicioController extends Controller
             ->resolve($modalidad)
             ->evaluate($ejercicio, $respuestaUsuario);
 
-        $puntos = $esCorrecta ? $ejercicio->puntos : 0;
-        $explicacion = $esCorrecta
-            ? '¡Respuesta correcta! '.($ejercicio->explicacion ?? 'Has aplicado correctamente las reglas armónicas.')
-            : 'Respuesta incorrecta. '.($ejercicio->explicacion ?? "La respuesta esperada era: {$respuestaCorrecta}.");
-
-        // 1. Registrar el intento
-        $intento = Intento::create([
-            'user_id' => auth()->id(),
-            'ejercicio_id' => $ejercicio->id,
-            'respuesta_usuario' => $respuestaUsuario,
-            'es_correcta' => $esCorrecta,
-            'puntaje_obtenido' => $puntos,
-            'explicacion_resultado' => $explicacion,
-            'tiempo_segundos' => $request->integer('tiempo_segundos', null),
-            'habilidad' => $ejercicio->habilidad,
-        ]);
-
-        // 2. Actualizar el progreso de la lección
-        if ($ejercicio->leccion_id) {
-            $progreso = ProgresoLeccion::firstOrCreate(
-                [
-                    'user_id' => auth()->id(),
-                    'leccion_id' => $ejercicio->leccion_id,
-                ],
-                [
-                    'estatus' => 'en_progreso',
-                    'intentos_totales' => 0,
-                    'intentos_correctos' => 0,
-                ]
-            );
-
-            $progreso->increment('intentos_totales');
-            if ($esCorrecta) {
-                $progreso->increment('intentos_correctos');
-                $progreso->estatus = 'completada';
-                $progreso->fecha_completado = now();
-                $progreso->save();
-            }
-        }
+        $intento = $this->exerciseAttemptService->record(
+            $request->user(),
+            $ejercicio,
+            $respuestaUsuario,
+            $esCorrecta,
+            $request->filled('tiempo_segundos') ? $request->integer('tiempo_segundos') : null,
+        );
+        $puntos = $intento->puntaje_obtenido;
+        $explicacion = $intento->explicacion_resultado;
 
         // Buscar siguiente ejercicio
         $siguienteEjercicio = Ejercicio::where('id', '>', $ejercicio->id)->first();
