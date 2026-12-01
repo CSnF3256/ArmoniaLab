@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'ArmoníaLab - Plataforma de Teoría Musical')</title>
+    <meta name="description" content="@yield('meta_description', 'Aprende teoría musical con construcción de acordes, ejercicios interactivos y recomendaciones personalizadas en ArmoníaLab.')">
+    <meta name="author" content="Camila Silva y Joel Chico">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ArmoníaLab">
+    <meta property="og:title" content="@yield('title', 'ArmoníaLab - Plataforma de Teoría Musical')">
+    <meta property="og:description" content="@yield('meta_description', 'Aprende teoría musical con construcción de acordes, ejercicios interactivos y recomendaciones personalizadas en ArmoníaLab.')">
+    <meta property="og:locale" content="es_EC">
+    <meta property="og:url" content="{{ url()->current() }}">
     <link rel="stylesheet" href="/css/app.css?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
