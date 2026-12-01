@@ -1,4 +1,4 @@
-<div class="card audio-captura-card mt-4" id="audio-captura-panel">
+<div class="card audio-captura-card mt-4" id="audio-captura-panel" data-audio-target-note="{{ $ejercicio->audioTargetNote() ?? '' }}">
     <div class="audio-captura-top">
         <div class="audio-title-group">
             <div class="audio-mic-icon">🎙️</div>
@@ -69,8 +69,5 @@
 </div>
 
 @push('scripts')
-<script>
-window.audioTargetNote = @json($ejercicio->audioTargetNote());
-</script>
 <script src="{{ asset('js/audio-captura.js') }}"></script>
 @endpush

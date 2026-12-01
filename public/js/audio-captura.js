@@ -11,7 +11,8 @@
     const resultBox   = document.getElementById('audio-recognition-result');
     const frequencyBox = document.getElementById('audio-frequency');
     const deviationBox = document.getElementById('audio-deviation');
-    const targetNote = window.audioTargetNote;
+    const audioPanel = document.getElementById('audio-captura-panel');
+    const targetNote = audioPanel ? audioPanel.dataset.audioTargetNote : '';
 
     if (!startBtn || !canvas) return;
 
